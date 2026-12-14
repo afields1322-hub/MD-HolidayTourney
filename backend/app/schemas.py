@@ -1,0 +1,111 @@
+from pydantic import BaseModel, Field
+
+
+class PlayerStatInput(BaseModel):
+    jersey_no: str = ""
+    first_name: str = ""
+    last_name: str
+    fg2m: int = 0
+    fg2a: int = 0
+    fg3m: int = 0
+    fg3a: int = 0
+    ftm: int = 0
+    fta: int = 0
+    orb: int = 0
+    drb: int = 0
+    ast: int = 0
+    stl: int = 0
+    blk: int = 0
+    tov: int = 0
+    pf: int = 0
+    pts: int = 0
+
+
+class TeamBoxInput(BaseModel):
+    team_name: str
+    score: int = 0
+    fg2m: int = 0
+    fg2a: int = 0
+    fg3m: int = 0
+    fg3a: int = 0
+    ftm: int = 0
+    fta: int = 0
+    orb: int = 0
+    drb: int = 0
+    ast: int = 0
+    stl: int = 0
+    blk: int = 0
+    tov: int = 0
+    pf: int = 0
+    players: list[PlayerStatInput] = Field(default_factory=list)
+
+
+class NormalizedGamePayload(BaseModel):
+    game_number: int = 1
+    round_label: str = "Pool Play"
+    is_championship: bool = False
+    home: TeamBoxInput
+    away: TeamBoxInput
+
+
+class ValidationIssue(BaseModel):
+    severity: str  # "error" | "warning"
+    scope: str     # e.g. "home.player.#22" or "away.totals"
+    message: str
+
+
+class OCRReviewResponse(BaseModel):
+    game: NormalizedGamePayload
+    issues: list[ValidationIssue]
+    source: str = "photo_ocr"
+
+
+class LeaderboardRow(BaseModel):
+    rank: int
+    player_id: int
+    display_name: str
+    jersey_no: str
+    team_id: int
+    team_name: str
+    team_record: str
+    games_played: int
+    ater: float
+    ter: float
+    pts: int
+    trb: int
+    ast: int
+    stl: int
+    blk: int
+    tov: int
+
+
+class TeamStanding(BaseModel):
+    team_id: int
+    code: str
+    pool: str
+    name: str
+    wins: int
+    losses: int
+    games_played: int
+    pts_for: int
+    pts_against: int
+    place: int | None
+    is_finalist: bool
+
+
+class GameSummary(BaseModel):
+    id: int
+    game_number: int
+    round_label: str
+    is_championship: bool
+    home_team: str
+    away_team: str
+    home_score: int
+    away_score: int
+
+
+class TournamentStatusUpdate(BaseModel):
+    championship_set: bool | None = None
+    championship_final: bool | None = None
+    finalist_team_ids: list[int] | None = None
+    team_places: dict[int, int | None] | None = None

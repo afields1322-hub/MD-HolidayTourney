@@ -1,0 +1,39 @@
+name: mdct-stats
+region: nyc
+
+databases:
+  - name: mdct-db
+    engine: PG
+    production: false
+
+services:
+  - name: web
+    dockerfile_path: Dockerfile
+    source_dir: /
+    http_port: 8080
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    health_check:
+      http_path: /api/health
+    github:
+      repo: afields1322-hub/MD-HolidayTourney
+      branch: main
+      deploy_on_push: true
+    envs:
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        value: ${mdct-db.DATABASE_URL}
+      - key: GEMINI_API_KEY
+        scope: RUN_TIME
+        type: SECRET
+        value: REPLACE_ME
+      - key: GEMINI_MODEL
+        scope: RUN_TIME
+        value: gemini-4-hydrogen
+      - key: ADMIN_PIN
+        scope: RUN_TIME
+        type: SECRET
+        value: "1234"
+      - key: SEED_DEMO_DATA
+        scope: RUN_TIME
+        value: "false"
