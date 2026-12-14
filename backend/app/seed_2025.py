@@ -43,10 +43,18 @@ def seed_2025_demo(db: Session) -> None:
         db.flush()
         team_map[code] = tm
 
-    # Seed sample pool/bracket games so the leaderboard & standings render immediately
-    # (Replace with 2026 teams when creating the 2026 tournament)
+    player_cache: dict[tuple[int, str, str], Player] = {}
+
+    def _get_player(tm_id: int, jersey: str, first: str, last: str) -> Player:
+        key = (tm_id, jersey, last)
+        if key not in player_cache:
+            p = Player(team_id=tm_id, jersey_no=jersey, first_name=first, last_name=last)
+            db.add(p)
+            db.flush()
+            player_cache[key] = p
+        return player_cache[key]
+
     sample_games = [
-        # Game 1: Nashville (C1) def. Mater Dei (D1)
         dict(
             game_number=1, round_label="Pool Play", home="C1", away="D1",
             home_score=64, away_score=43,
@@ -57,29 +65,48 @@ def seed_2025_demo(db: Session) -> None:
             a_players=[("5", "", "PEPPENHORST", 7, 12, 0, 2, 5, 6, 0, 6, 1, 3, 0, 1, 0, 19),
                        ("12", "", "WOOMER", 8, 12, 0, 1, 2, 4, 3, 4, 1, 1, 0, 1, 0, 18)],
         ),
-        # Game 2: Wesclin (A1) def. Central (B1)
         dict(
-            game_number=2, round_label="Pool Play", home="A1", away="B1",
+            game_number=2, round_label="Semifinal 1", home="C1", away="A1",
+            home_score=68, away_score=61,
+            h_tot=(20, 32, 6, 14, 10, 14, 6, 16, 15, 7, 2, 7, 0),
+            a_tot=(16, 26, 7, 18, 8, 11, 5, 14, 14, 5, 2, 8, 0),
+            h_players=[("22", "", "RITZEL", 10, 14, 1, 3, 4, 6, 3, 4, 2, 2, 0, 1, 0, 27),
+                       ("24", "", "LINKEY", 3, 4, 1, 2, 2, 2, 1, 3, 4, 2, 0, 1, 0, 11)],
+            a_players=[("25", "", "RAHM", 9, 14, 2, 5, 6, 7, 3, 4, 4, 1, 1, 2, 0, 30),
+                       ("30", "", "HAAR", 4, 7, 2, 5, 2, 2, 1, 4, 3, 1, 0, 2, 0, 16),
+                       ("11", "", "WELLEN", 2, 4, 3, 7, 0, 0, 0, 2, 1, 1, 1, 1, 0, 13)],
+        ),
+        dict(
+            game_number=3, round_label="Semifinal 2", home="D2", away="B1",
+            home_score=71, away_score=58,
+            h_tot=(23, 34, 3, 7, 16, 21, 4, 18, 15, 6, 2, 5, 0),
+            a_tot=(19, 30, 5, 16, 5, 9, 7, 11, 13, 5, 3, 11, 0),
+            h_players=[("23", "", "WOLF", 5, 7, 1, 2, 4, 6, 1, 2, 5, 1, 0, 0, 0, 17),
+                       ("13", "", "SINCLAIR", 2, 5, 0, 0, 10, 11, 1, 5, 6, 1, 0, 1, 0, 14)],
+            a_players=[("0", "", "HAAR", 2, 6, 4, 7, 4, 6, 1, 2, 2, 0, 0, 0, 0, 20),
+                       ("14", "", "WIETER", 2, 7, 3, 10, 1, 3, 2, 5, 3, 2, 0, 0, 0, 14),
+                       ("24", "", "BECKER", 4, 4, 0, 2, 5, 8, 4, 5, 0, 0, 0, 1, 0, 13)],
+        ),
+        dict(
+            game_number=4, round_label="3rd Place", home="A1", away="B1",
             home_score=78, away_score=60,
             h_tot=(16, 24, 11, 23, 13, 14, 7, 13, 19, 9, 1, 10, 0),
             a_tot=(19, 30, 5, 16, 7, 11, 7, 9, 13, 5, 3, 11, 0),
             h_players=[("25", "", "RAHM", 9, 11, 0, 2, 9, 10, 4, 1, 3, 1, 0, 4, 0, 27),
                        ("30", "", "HAAR", 5, 8, 2, 4, 2, 2, 1, 2, 4, 3, 0, 1, 0, 18),
                        ("11", "", "WELLEN", 2, 2, 4, 8, 0, 0, 0, 1, 2, 3, 0, 1, 0, 16)],
-            a_players=[("0", "", "HAAR", 2, 6, 4, 7, 4, 6, 1, 2, 2, 0, 0, 0, 0, 20),
-                       ("14", "", "WIETER", 2, 7, 3, 10, 1, 3, 2, 5, 3, 2, 0, 0, 0, 14),
-                       ("24", "", "BECKER", 4, 4, 0, 2, 5, 8, 4, 5, 0, 0, 0, 1, 0, 13)],
+            a_players=[("0", "", "HAAR", 3, 7, 3, 6, 2, 2, 0, 3, 3, 1, 0, 2, 0, 17),
+                       ("14", "", "WIETER", 4, 8, 2, 6, 2, 2, 1, 4, 2, 1, 0, 1, 0, 16)],
         ),
-        # Game 3: Orchard (D2) def. STC West (C2)
         dict(
-            game_number=3, round_label="Pool Play", home="D2", away="C2",
-            home_score=71, away_score=55,
-            h_tot=(23, 34, 3, 7, 16, 21, 4, 18, 15, 6, 2, 5, 0),
-            a_tot=(19, 30, 5, 16, 2, 2, 8, 14, 13, 1, 3, 8, 0),
-            h_players=[("23", "", "WOLF", 5, 7, 1, 2, 4, 6, 1, 2, 5, 1, 0, 0, 0, 17),
-                       ("13", "", "SINCLAIR", 2, 5, 0, 0, 10, 11, 1, 5, 6, 1, 0, 1, 0, 14)],
-            a_players=[("1", "", "GERDEMAN", 6, 9, 1, 6, 2, 2, 1, 1, 2, 0, 0, 1, 0, 17),
+            game_number=5, round_label="5th Place", home="C2", away="D1",
+            home_score=62, away_score=55,
+            h_tot=(19, 30, 5, 16, 9, 12, 8, 14, 13, 4, 3, 8, 0),
+            a_tot=(15, 28, 5, 14, 10, 14, 6, 12, 9, 3, 1, 11, 0),
+            h_players=[("1", "", "GERDEMAN", 6, 9, 1, 6, 2, 2, 1, 1, 2, 0, 0, 1, 0, 17),
                        ("2", "", "EVJEN", 7, 12, 2, 2, 0, 0, 2, 4, 2, 0, 2, 2, 0, 20)],
+            a_players=[("5", "", "PEPPENHORST", 8, 13, 1, 3, 4, 5, 1, 5, 2, 1, 0, 2, 0, 23),
+                       ("12", "", "WOOMER", 5, 10, 0, 1, 2, 4, 2, 3, 1, 1, 0, 1, 0, 12)],
         ),
     ]
 
@@ -108,9 +135,7 @@ def seed_2025_demo(db: Session) -> None:
 
         for tm_id, plist in [(h_tm.id, sg["h_players"]), (a_tm.id, sg["a_players"])]:
             for row in plist:
-                p = Player(team_id=tm_id, jersey_no=row[0], first_name=row[1], last_name=row[2])
-                db.add(p)
-                db.flush()
+                p = _get_player(tm_id, row[0], row[1], row[2])
                 db.add(
                     PlayerGameStat(
                         game_id=g.id, player_id=p.id, team_id=tm_id,

@@ -46,9 +46,10 @@ export default function AdminPanel({ tournament, onPublished }) {
   function updatePlayerStat(side, idx, field, val) {
     setDraft((prev) => {
       const next = structuredClone(prev);
-      next[side].players[idx][field] = field === "last_name" || field === "first_name" || field === "jersey_no"
-        ? val
-        : Number(val) || 0;
+      next[side].players[idx][field] =
+        field === "last_name" || field === "first_name" || field === "jersey_no"
+          ? val
+          : Number(val) || 0;
       return next;
     });
   }
@@ -80,8 +81,11 @@ export default function AdminPanel({ tournament, onPublished }) {
 
   if (!unlocked) {
     return (
-      <form onSubmit={handleUnlock} className="max-w-xs mx-auto mt-6 space-y-3 rounded-xl border border-slate-800 bg-slate-900 p-5">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-200">
+      <form
+        onSubmit={handleUnlock}
+        className="max-w-xs mx-auto mt-6 space-y-3 rounded-xl border border-mdnavy-700 bg-mdnavy-900 p-5"
+      >
+        <h2 className="text-sm font-bold uppercase tracking-wider text-columbia-300">
           Stat Keeper Admin
         </h2>
         <input
@@ -90,10 +94,10 @@ export default function AdminPanel({ tournament, onPublished }) {
           placeholder="Enter Admin PIN"
           value={pin}
           onChange={(e) => setPin(e.target.value)}
-          className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm"
+          className="w-full rounded-lg bg-mdnavy-950 border border-mdnavy-700 px-3 py-2 text-sm text-white"
         />
         {pinErr && <p className="text-xs text-red-400">{pinErr}</p>}
-        <button className="w-full rounded-lg bg-red-700 hover:bg-red-600 py-2 text-sm font-semibold">
+        <button className="w-full rounded-lg bg-columbia-500 hover:bg-columbia-400 text-mdnavy-950 py-2 text-sm font-bold">
           Unlock
         </button>
       </form>
@@ -102,9 +106,8 @@ export default function AdminPanel({ tournament, onPublished }) {
 
   return (
     <div className="space-y-5">
-      {/* Quick Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-        <label className="cursor-pointer rounded-lg bg-red-700 hover:bg-red-600 px-4 py-2 text-sm font-semibold">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-mdnavy-700 bg-mdnavy-900/70 p-4">
+        <label className="cursor-pointer rounded-lg bg-columbia-500 hover:bg-columbia-400 text-mdnavy-950 px-4 py-2 text-sm font-bold">
           {uploading ? "Scanning Stat Sheet..." : "Snap / Upload Stat Sheet"}
           <input
             type="file"
@@ -120,11 +123,13 @@ export default function AdminPanel({ tournament, onPublished }) {
             onClick={toggleChampionshipSet}
             className={`rounded-lg border px-3 py-2 text-xs font-semibold ${
               tournament?.championship_set
-                ? "border-amber-500 bg-amber-500/20 text-amber-300"
-                : "border-slate-700 bg-slate-800 text-slate-300"
+                ? "border-columbia-400 bg-columbia-500/20 text-columbia-300"
+                : "border-mdnavy-700 bg-mdnavy-800 text-slate-300"
             }`}
           >
-            {tournament?.championship_set ? "Championship Halftime Mode: ON" : "Enable Championship Halftime Mode"}
+            {tournament?.championship_set
+              ? "Championship Halftime Mode: ON"
+              : "Enable Championship Halftime Mode"}
           </button>
 
           <a
@@ -141,7 +146,7 @@ export default function AdminPanel({ tournament, onPublished }) {
                   a.click();
                 });
             }}
-            className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200"
+            className="rounded-lg border border-mdnavy-700 bg-mdnavy-800 px-3 py-2 text-xs font-semibold text-slate-200"
           >
             Export CSV
           </a>
@@ -149,22 +154,21 @@ export default function AdminPanel({ tournament, onPublished }) {
       </div>
 
       {statusMsg && (
-        <div className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-amber-300">
+        <div className="rounded-lg border border-columbia-500/40 bg-mdnavy-900 px-4 py-2.5 text-sm text-columbia-300">
           {statusMsg}
         </div>
       )}
 
-      {/* OCR Review & Inline Edit Grid */}
       {draft && (
-        <div className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/80 p-4">
+        <div className="space-y-4 rounded-xl border border-mdnavy-700 bg-mdnavy-900/80 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-amber-300">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-columbia-300">
               Review Extracted Box Score
             </h3>
             <div className="flex gap-2">
               <button
                 onClick={handleRevalidate}
-                className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-semibold"
+                className="rounded-lg border border-mdnavy-700 px-3 py-1.5 text-xs font-semibold"
               >
                 Re-check Math
               </button>
@@ -190,15 +194,13 @@ export default function AdminPanel({ tournament, onPublished }) {
 
           {["home", "away"].map((side) => (
             <div key={side} className="space-y-2">
-              <div className="flex items-center justify-between text-sm font-bold text-slate-200">
-                <span>
-                  {side.toUpperCase()}: {draft[side].team_name} ({draft[side].score})
-                </span>
+              <div className="text-sm font-bold text-slate-200">
+                {side.toUpperCase()}: {draft[side].team_name} ({draft[side].score})
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs border-collapse">
                   <thead>
-                    <tr className="text-slate-400 border-b border-slate-800">
+                    <tr className="text-slate-400 border-b border-mdnavy-800">
                       <th className="p-1 text-left">#</th>
                       <th className="p-1 text-left">Last</th>
                       {STAT_FIELDS.map((f) => (
@@ -208,19 +210,19 @@ export default function AdminPanel({ tournament, onPublished }) {
                   </thead>
                   <tbody>
                     {draft[side].players.map((p, idx) => (
-                      <tr key={idx} className="border-b border-slate-800/60">
+                      <tr key={idx} className="border-b border-mdnavy-800/60">
                         <td className="p-1">
                           <input
                             value={p.jersey_no}
                             onChange={(e) => updatePlayerStat(side, idx, "jersey_no", e.target.value)}
-                            className="w-9 rounded bg-slate-950 border border-slate-800 px-1 py-0.5"
+                            className="w-9 rounded bg-mdnavy-950 border border-mdnavy-800 px-1 py-0.5"
                           />
                         </td>
                         <td className="p-1">
                           <input
                             value={p.last_name}
                             onChange={(e) => updatePlayerStat(side, idx, "last_name", e.target.value)}
-                            className="w-24 rounded bg-slate-950 border border-slate-800 px-1 py-0.5"
+                            className="w-24 rounded bg-mdnavy-950 border border-mdnavy-800 px-1 py-0.5"
                           />
                         </td>
                         {STAT_FIELDS.map((f) => (
@@ -229,7 +231,7 @@ export default function AdminPanel({ tournament, onPublished }) {
                               type="number"
                               value={p[f]}
                               onChange={(e) => updatePlayerStat(side, idx, f, e.target.value)}
-                              className="w-11 text-right rounded bg-slate-950 border border-slate-800 px-1 py-0.5 tabular-nums"
+                              className="w-11 text-right rounded bg-mdnavy-950 border border-mdnavy-800 px-1 py-0.5 tabular-nums"
                             />
                           </td>
                         ))}

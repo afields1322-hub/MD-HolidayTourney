@@ -29,13 +29,9 @@ def test_2025_baselines_and_ater_rules():
 
     ter = compute_raw_ter(ritzel, nashville, league)
     assert abs(ter - 12.84) < 0.25
-
-    # Pool play: TER + Wins
     assert compute_adjusted_ter(12.84, nashville, championship_set=False) == 15.84
-    # Championship halftime rule: both finalists get Place 1 (+4.00)
     assert compute_adjusted_ter(12.84, nashville, championship_set=True, championship_final=False) == 16.84
 
-    # 3rd place finish after 4 games: TER + (13 - 3) / 3 = +3.33
     wesclin = TeamTotals(
         team_id=2, name="Wesclin", wins=3, losses=1,
         fgm=85, ast=48, drb=54, opp_orb=28, place=3, is_finalist=False

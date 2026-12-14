@@ -13,7 +13,6 @@ class Settings(BaseSettings):
     @property
     def sqlalchemy_database_url(self) -> str:
         url = self.database_url.strip()
-        # Normalize DigitalOcean / Heroku postgres:// URLs for SQLAlchemy + psycopg v3
         if url.startswith("postgres://"):
             url = url.replace("postgres://", "postgresql+psycopg://", 1)
         elif url.startswith("postgresql://") and "+psycopg" not in url:

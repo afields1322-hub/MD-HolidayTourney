@@ -34,10 +34,10 @@ class Team(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     tournament_id: Mapped[int] = mapped_column(ForeignKey("tournaments.id"), nullable=False)
-    code: Mapped[str] = mapped_column(String(10), nullable=False)  # e.g. A1, B2, D1
-    pool: Mapped[str] = mapped_column(String(10), nullable=False)  # A, B, C, D
+    code: Mapped[str] = mapped_column(String(10), nullable=False)
+    pool: Mapped[str] = mapped_column(String(10), nullable=False)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
-    place: Mapped[int | None] = mapped_column(Integer, nullable=True)  # 1..12 when known
+    place: Mapped[int | None] = mapped_column(Integer, nullable=True)
     is_finalist: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     tournament: Mapped["Tournament"] = relationship(back_populates="teams")
@@ -74,7 +74,6 @@ class Game(Base):
     home_score: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     away_score: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
-    # Team-level totals per game (captured directly from stat sheet for exact baselines)
     home_fg2m: Mapped[int] = mapped_column(Integer, default=0)
     home_fg2a: Mapped[int] = mapped_column(Integer, default=0)
     home_fg3m: Mapped[int] = mapped_column(Integer, default=0)

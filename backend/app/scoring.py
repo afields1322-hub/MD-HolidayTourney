@@ -1,14 +1,9 @@
 """
 Mater Dei Christmas Tournament (MDCT) Efficiency Engine.
-
-All TER / aTER math is isolated in this module so any future tweak to Joe's
-exact Excel formula in cell HOME!H8 is a single-function change.
 """
 from dataclasses import dataclass
-from collections import Counter
 
-
-MINUTES_PER_GAME = 32  # Illinois HS boys basketball regulation duration
+MINUTES_PER_GAME = 32
 
 
 @dataclass
@@ -31,7 +26,6 @@ class LeagueTotals:
 
     @property
     def vop(self) -> float:
-        # Matches Joe's 2025 HOME tab VOP (0.87): omits -lg_ORB from denominator
         denom = self.fga + self.tov + 0.44 * self.fta
         if denom <= 0:
             return 0.87
@@ -104,15 +98,6 @@ def compute_raw_ter(
     league: LeagueTotals,
     scale: float = 15.0,
 ) -> float:
-    """
-    Computes Raw Tournament Efficiency Rating (TER).
-
-    Uses 32 * team.games_played as the minutes denominator so missed games
-    dilute single-game outliers (per Joe's tournament rules).
-
-    NOTE: Verify scaling constant against HOME!H8 when opening the sheet;
-    default scale=15.0 matches 2025 MDCT rankings and values within ~0.1-0.2.
-    """
     minutes = team.games_played * MINUTES_PER_GAME
     if minutes <= 0 or team.fgm <= 0:
         return 0.0
@@ -148,17 +133,6 @@ def compute_adjusted_ter(
     championship_set: bool = False,
     championship_final: bool = False,
 ) -> float:
-    """
-    Computes Adjusted Tournament Efficiency Rating (aTER).
-
-    Rules (verified 100% against 2025 MDCT HOME tab):
-    1. Championship Halftime Rule: Once the championship matchup is set (before
-       the title game finishes), both finalists receive Place = 1 (+4.00) so
-       all-tournament voting at halftime stays unbiased.
-    2. After a team finishes 4 games (or championship is final) and its final
-       place (1..12) is known: aTER = TER + (13 - Place) / 3.
-    3. Otherwise (pool play / before Game 4): aTER = TER + Team Wins.
-    """
     if championship_set and not championship_final and team.is_finalist:
         effective_place = 1
         return round(raw_ter + (13 - effective_place) / 3.0, 2)
@@ -170,19 +144,12 @@ def compute_adjusted_ter(
 
 
 def format_disambiguated_names(players: list[PlayerAgg]) -> dict[int, str]:
-    """
-    Formats player names as 'F. Last' per team.
-    If two players on the same team share (last_name, first_initial), expands
-    their prefix until unique (e.g., 'Ad. Smith' and 'An. Smith').
-    If no first name is recorded (e.g. legacy 2025 sheet), renders 'Last'.
-    """
     by_team: dict[int, list[PlayerAgg]] = {}
     for p in players:
         by_team.setdefault(p.team_id, []).append(p)
 
     result: dict[int, str] = {}
     for team_players in by_team.values():
-        # Group by normalized last name
         by_last: dict[str, list[PlayerAgg]] = {}
         for p in team_players:
             by_last.setdefault(p.last_name.strip().lower(), []).append(p)
@@ -194,7 +161,6 @@ def format_disambiguated_names(players: list[PlayerAgg]) -> dict[int, str]:
                 last = p.last_name.strip().title()
                 result[p.player_id] = f"{first[0].upper()}. {last}" if first else last
             else:
-                # Find shortest unique prefix for first_name among collisions
                 for p in group:
                     first = p.first_name.strip()
                     last = p.last_name.strip().title()

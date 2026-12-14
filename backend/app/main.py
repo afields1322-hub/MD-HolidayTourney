@@ -1,4 +1,3 @@
-import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -37,7 +36,6 @@ app.add_middleware(
 app.include_router(public.router)
 app.include_router(admin.router)
 
-# Serve built React frontend in production container
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 if FRONTEND_DIST.exists():
     assets_dir = FRONTEND_DIST / "assets"

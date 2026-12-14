@@ -12,7 +12,7 @@ const COLUMNS = [
   { key: "tov", label: "TOV" },
 ];
 
-export default function Leaderboard({ teams = [], refreshKey }) {
+export default function Leaderboard({ teams = [], refreshKey, onSelectPlayer }) {
   const [sortBy, setSortBy] = useState("ater");
   const [teamId, setTeamId] = useState("");
   const [limit, setLimit] = useState(25);
@@ -33,7 +33,7 @@ export default function Leaderboard({ teams = [], refreshKey }) {
         <select
           value={teamId}
           onChange={(e) => setTeamId(e.target.value)}
-          className="flex-1 min-w-[160px] rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-slate-100"
+          className="flex-1 min-w-[160px] rounded-lg bg-mdnavy-900 border border-mdnavy-700 px-3 py-2 text-sm text-white focus:border-columbia-400 focus:outline-none"
         >
           <option value="">All Schools (Top {limit})</option>
           {teams.map((t) => (
@@ -44,13 +44,15 @@ export default function Leaderboard({ teams = [], refreshKey }) {
         </select>
 
         {!teamId && (
-          <div className="flex rounded-lg bg-slate-900 border border-slate-700 p-0.5 text-xs">
+          <div className="flex rounded-lg bg-mdnavy-900 border border-mdnavy-700 p-0.5 text-xs">
             {[20, 25].map((n) => (
               <button
                 key={n}
                 onClick={() => setLimit(n)}
-                className={`px-2.5 py-1.5 rounded-md font-semibold ${
-                  limit === n ? "bg-red-700 text-white" : "text-slate-400"
+                className={`px-2.5 py-1.5 rounded-md font-semibold transition-colors ${
+                  limit === n
+                    ? "bg-columbia-500 text-mdnavy-950"
+                    : "text-slate-300 hover:text-white"
                 }`}
               >
                 Top {n}
@@ -60,13 +62,17 @@ export default function Leaderboard({ teams = [], refreshKey }) {
         )}
       </div>
 
+      <p className="text-[11px] text-columbia-300/80">
+        Tap any player to view full shooting splits &amp; game-by-game log.
+      </p>
+
       {/* Mobile-friendly scrollable table with sticky Rank + Player */}
-      <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/70">
+      <div className="overflow-x-auto rounded-xl border border-mdnavy-700/80 bg-mdnavy-900/70">
         <table className="w-full text-left border-collapse text-xs sm:text-sm">
           <thead>
-            <tr className="border-b border-slate-800 bg-slate-900 text-slate-400 uppercase text-[11px] tracking-wider">
-              <th className="sticky left-0 z-20 bg-slate-900 px-2.5 py-3 w-8 text-center">#</th>
-              <th className="sticky left-8 z-20 bg-slate-900 px-2.5 py-3 min-w-[125px] shadow-[2px_0_4px_rgba(0,0,0,0.3)]">
+            <tr className="border-b border-mdnavy-700 bg-mdnavy-900 text-columbia-300/80 uppercase text-[11px] tracking-wider">
+              <th className="sticky left-0 z-20 bg-mdnavy-900 px-2.5 py-3 w-8 text-center">#</th>
+              <th className="sticky left-8 z-20 bg-mdnavy-900 px-2.5 py-3 min-w-[130px] shadow-[2px_0_4px_rgba(0,0,0,0.35)]">
                 Player
               </th>
               <th className="px-2.5 py-3 min-w-[95px]">School</th>
@@ -75,7 +81,7 @@ export default function Leaderboard({ teams = [], refreshKey }) {
                   key={col.key}
                   onClick={() => setSortBy(col.key)}
                   className={`px-2.5 py-3 text-right cursor-pointer select-none whitespace-nowrap ${
-                    sortBy === col.key ? "text-amber-400 font-bold" : "hover:text-slate-200"
+                    sortBy === col.key ? "text-columbia-300 font-bold" : "hover:text-white"
                   }`}
                 >
                   {col.label}
@@ -84,7 +90,7 @@ export default function Leaderboard({ teams = [], refreshKey }) {
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/70">
+          <tbody className="divide-y divide-mdnavy-800/80">
             {loading ? (
               <tr>
                 <td colSpan={11} className="py-8 text-center text-slate-400">
@@ -99,11 +105,15 @@ export default function Leaderboard({ teams = [], refreshKey }) {
               </tr>
             ) : (
               rows.map((r) => (
-                <tr key={r.player_id} className="hover:bg-slate-800/40">
-                  <td className="sticky left-0 z-10 bg-slate-950/95 px-2.5 py-2.5 text-center font-semibold text-slate-400">
+                <tr
+                  key={r.player_id}
+                  onClick={() => onSelectPlayer?.(r.player_id)}
+                  className="hover:bg-mdnavy-800/70 cursor-pointer transition-colors"
+                >
+                  <td className="sticky left-0 z-10 bg-mdnavy-950/95 px-2.5 py-2.5 text-center font-semibold text-slate-400">
                     {r.rank}
                   </td>
-                  <td className="sticky left-8 z-10 bg-slate-950/95 px-2.5 py-2.5 font-semibold text-slate-100 whitespace-nowrap shadow-[2px_0_4px_rgba(0,0,0,0.3)]">
+                  <td className="sticky left-8 z-10 bg-mdnavy-950/95 px-2.5 py-2.5 font-semibold text-columbia-300 hover:underline whitespace-nowrap shadow-[2px_0_4px_rgba(0,0,0,0.35)]">
                     {r.display_name}
                   </td>
                   <td className="px-2.5 py-2.5 text-slate-300 whitespace-nowrap">
@@ -114,8 +124,8 @@ export default function Leaderboard({ teams = [], refreshKey }) {
                       key={col.key}
                       className={`px-2.5 py-2.5 text-right tabular-nums ${
                         sortBy === col.key
-                          ? "font-bold text-amber-300 bg-amber-500/5"
-                          : "text-slate-200"
+                          ? "font-bold text-columbia-300 bg-columbia-500/10"
+                          : "text-slate-100"
                       }`}
                     >
                       {col.fmt ? col.fmt(r[col.key]) : r[col.key]}

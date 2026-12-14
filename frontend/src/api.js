@@ -12,9 +12,27 @@ export async function fetchLeaderboard({ sortBy = "ater", teamId = "", limit = 2
   return res.json();
 }
 
+export async function fetchPlayerDetail(playerId) {
+  const res = await fetch(`/api/players/${playerId}`);
+  if (!res.ok) throw new Error("Failed to load player stats");
+  return res.json();
+}
+
 export async function fetchGames() {
   const res = await fetch("/api/games");
   if (!res.ok) throw new Error("Failed to load games");
+  return res.json();
+}
+
+export async function fetchGameDetail(gameId) {
+  const res = await fetch(`/api/games/${gameId}`);
+  if (!res.ok) throw new Error("Failed to load game box score");
+  return res.json();
+}
+
+export async function fetchBracket() {
+  const res = await fetch("/api/bracket");
+  if (!res.ok) throw new Error("Failed to load bracket");
   return res.json();
 }
 

@@ -36,4 +36,4 @@ services:
         value: "1234"
       - key: SEED_DEMO_DATA
         scope: RUN_TIME
-        value: "false"
+        value: "true"

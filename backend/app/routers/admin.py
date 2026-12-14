@@ -171,7 +171,6 @@ def publish_game(payload: NormalizedGamePayload, db: Session = Depends(get_db)):
     _save_players(home_team.id, payload.home)
     _save_players(away_team.id, payload.away)
 
-    # Auto-update championship final places when the title game is published
     if payload.is_championship:
         t.championship_set = True
         t.championship_final = True
@@ -217,7 +216,7 @@ def export_leaderboard_csv(db: Session = Depends(get_db)):
     if not t:
         raise HTTPException(status_code=404, detail="No active tournament found")
 
-    _, _, _, _, rows = build_tournament_snapshot(db, t)
+    _, _, _, _, rows, _, _, _ = build_tournament_snapshot(db, t)
     rows.sort(key=lambda r: (r.ater, r.ter), reverse=True)
 
     buf = io.StringIO()
